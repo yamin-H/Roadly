@@ -1,0 +1,56 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id        String    @id @default(uuid())
+    email     String    @unique
+    name      String?
+    roadmaps  Roadmap[]
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+}
+
+model Roadmap {
+    id          String   @id @default(uuid())
+    title       String
+    description String?
+    userId      String
+    user        User     @relation(fields: [userId], references: [id])
+    nodes       Node[]
+    edges       Edge[]
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@map("roadmaps")
+}
+
+model Node {
+    id        String  @id @default(uuid())
+    type      String
+    posX      Float
+    posY      Float
+    data      Json
+    width     Float?
+    height    Float?
+    roadmapId String
+    roadmap   Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+    @@map("nodes")
+}
+
+model Edge {
+    id        String  @id @default(uuid())
+    source    String
+    target    String
+    data      Json?
+    style     Json?
+    roadmapId String
+    roadmap   Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+    @@map("edges")
+}
